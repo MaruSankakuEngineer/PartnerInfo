@@ -45,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('💕 PartnerInfo'),
+        title: const Text('PartnerInfo'),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -173,7 +173,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildCategoryGrid() {
-    final categories = profile!.preferences.keys.toList();
+    // categoryOrderに従って、実際に設定されているカテゴリのみを順序通りに取得
+    final categories = profile!.categoryOrder
+        .where((category) => profile!.preferences.containsKey(category))
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

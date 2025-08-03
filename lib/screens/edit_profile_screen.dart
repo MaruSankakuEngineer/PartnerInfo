@@ -31,6 +31,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _profile = GirlfriendProfile(
         name: '',
         preferences: PresetCategories.getDefaultPreferences(),
+        categoryOrder: PresetCategories.defaultCategories.toList(),
       );
     } else {
       _profile = widget.profile!;
@@ -150,6 +151,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             _profile.personalityTags.remove(tag);
                           });
                         },
+                        deleteIcon: const Icon(
+                          Icons.cancel,
+                          size: 20,
+                          color: Colors.red,
+                        ),
                         backgroundColor: Colors.blue.shade50,
                       ))
                   .toList(),
@@ -210,6 +216,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             _profile.characterTags.remove(tag);
                           });
                         },
+                        deleteIcon: const Icon(
+                          Icons.cancel,
+                          size: 20,
+                          color: Colors.red,
+                        ),
                         backgroundColor: Colors.green.shade50,
                       ))
                   .toList(),
@@ -268,14 +279,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ],
             ),
             const SizedBox(height: 16),
-            ...PresetCategories.defaultCategories.map((category) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(category),
-                      ),
-                      Switch(
+            SizedBox(
+              height: 400, // 高さを固定
+              child: ReorderableListView.builder(
+                itemCount: _profile.categoryOrder.length,
+                onReorder: (oldIndex, newIndex) {
+                  setState(() {
+                    if (newIndex > oldIndex) {
+                      newIndex -= 1;
+                    }
+                    final item = _profile.categoryOrder.removeAt(oldIndex);
+                    _profile.categoryOrder.insert(newIndex, item);
+                  });
+                },
+                itemBuilder: (context, index) {
+                  final category = _profile.categoryOrder[index];
+                  return Card(
+                    key: ValueKey(category),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      leading: const Icon(Icons.drag_handle),
+                      title: Text(category),
+                      trailing: Switch(
                         value: _profile.preferences.containsKey(category),
                         onChanged: (value) {
                           setState(() {
@@ -287,9 +312,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           });
                         },
                       ),
-                    ],
-                  ),
-                )),
+                    ),
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -335,6 +362,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               if (controller.text.isNotEmpty) {
                 setState(() {
                   _profile.preferences[controller.text] = [];
+                  // カスタムカテゴリを順序リストに追加
+                  if (!_profile.categoryOrder.contains(controller.text)) {
+                    _profile.categoryOrder.add(controller.text);
+                  }
                 });
                 Navigator.pop(context);
               }

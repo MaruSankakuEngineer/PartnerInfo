@@ -8,6 +8,7 @@ class GirlfriendProfile {
 
   // カテゴリ別の好み（動的カテゴリ）
   Map<String, List<String>> preferences; // カテゴリ名 → 項目リスト
+  List<String> categoryOrder; // カテゴリの表示順序
 
   // タグ（性格・特徴）
   List<String> personalityTags; // 性格タグ
@@ -25,6 +26,7 @@ class GirlfriendProfile {
     this.birthday,
     this.imagePath,
     Map<String, List<String>>? preferences,
+    List<String>? categoryOrder,
     List<String>? personalityTags,
     List<String>? characterTags,
     List<Memo>? memos,
@@ -32,6 +34,8 @@ class GirlfriendProfile {
     DateTime? updatedAt,
   })  : id = id ?? _generateId(),
         preferences = preferences ?? {},
+        categoryOrder =
+            categoryOrder ?? PresetCategories.defaultCategories.toList(),
         personalityTags = personalityTags ?? [],
         characterTags = characterTags ?? [],
         memos = memos ?? [],
@@ -58,6 +62,7 @@ class GirlfriendProfile {
       'birthday': birthday?.toIso8601String(),
       'imagePath': imagePath,
       'preferences': preferences,
+      'categoryOrder': categoryOrder,
       'personalityTags': personalityTags,
       'characterTags': characterTags,
       'memos': memos.map((memo) => memo.toJson()).toList(),
@@ -76,6 +81,8 @@ class GirlfriendProfile {
       preferences: Map<String, List<String>>.from(json['preferences']
               ?.map((key, value) => MapEntry(key, List<String>.from(value))) ??
           {}),
+      categoryOrder: List<String>.from(
+          json['categoryOrder'] ?? PresetCategories.defaultCategories),
       personalityTags: List<String>.from(json['personalityTags'] ?? []),
       characterTags: List<String>.from(json['characterTags'] ?? []),
       memos:
@@ -90,6 +97,7 @@ class GirlfriendProfile {
     DateTime? birthday,
     String? imagePath,
     Map<String, List<String>>? preferences,
+    List<String>? categoryOrder,
     List<String>? personalityTags,
     List<String>? characterTags,
     List<Memo>? memos,
@@ -100,6 +108,7 @@ class GirlfriendProfile {
       birthday: birthday ?? this.birthday,
       imagePath: imagePath ?? this.imagePath,
       preferences: preferences ?? this.preferences,
+      categoryOrder: categoryOrder ?? this.categoryOrder,
       personalityTags: personalityTags ?? this.personalityTags,
       characterTags: characterTags ?? this.characterTags,
       memos: memos ?? this.memos,
